@@ -1,34 +1,35 @@
-# [init] constants.py, file_management.py 골격 작성
+# [exp] networkx spring_layout으로 한자 DAG 배치 시도
 
 | 항목 | 내용 |
 |------|------|
-| 브랜치 | `main` |
-| 날짜 | 2025-02-19 (수) 14:07:33 |
-| 타입 | `init:` |
+| 브랜치 | `exp/nx-spring-layout` |
+| 날짜 | 2025-02-19 (수) 16:08:55 |
+| 타입 | `exp:` |
+
+> main의 `init` 커밋(14:07) 이후 레이아웃 방법을 탐색하기 위해 분기
 
 ## 신규/수정 파일
 
-- `constants.py` — 신규
-- `file_management.py` — 신규
-- `hanja(utf-8).csv` — 신규 (마이그레이션 결과물)
+- `visualize.py` — 신규 (spring_layout 실험 버전)
 
-## 배경
+## 가설
 
-경로, 색상, 유니코드 변환 함수 등이 산재할 경우 유지보수가 어려우므로 공통 모듈로 분리
+networkx 내장 `spring_layout`(Fruchterman-Reingold)으로 한자 DAG를 배치하면 별도 의존성 없이 그래프를 렌더링할 수 있다
 
-## 변경 내용
+## 설정
 
-- `constants.py`에 `hanja_path`, `image_path`, `font_path`(HanBatang), 노드 크기·여백·색상(rgb/rgbf/rgbs 3종) 일괄 정의
-- `uC2C`, `C2uC`, `uCinRange`, `hexToint`, `rgbTocolor` 유틸 함수 작성
-- `file_management.py`에서 CSV를 `unicodeChar` 인덱스로 로드 후 `keyChar` 컬럼 추가 (한중일 통합 한자 영역 `4e00~9fff` 범위 여부로 분기)
+- `nx.spring_layout(G, seed=42)` 적용
+- 한자 수 ~10~20개 규모의 DAG에 적용
 
 ## 결과
 
-어디서든 `from file_management import hanja_csv`로 데이터 접근 가능, `from constants import ...`로 경로·색상 일관 사용
+- 물리 기반 배치이므로 조상·자손 관계가 상하로 명확하게 분리되지 않음
+- 동일 깊이의 노드가 수평으로 정렬되지 않아 계층 구조 파악이 어려움
+- 엣지 교차도 많음
 
 ## 판단
 
-구조 확정. 이후 모든 모듈이 이 두 파일에 의존
+한자 자원 트리는 명확한 방향성(자식 → 부모)을 가지므로 계층 레이아웃이 필수. graphviz `dot` 알고리즘으로 전환 → `pivot`
 
 ---
 
@@ -40,3 +41,4 @@
 - `constants.py`
 - `file_management.py`
 - `hanja(utf-8).csv`
+- `visualize.py`
