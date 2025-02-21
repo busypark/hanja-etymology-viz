@@ -1,35 +1,36 @@
-# [viz] graphviz dot 레이아웃 기반 DAG 시각화 초안
+# [node] PIL 기반 노드 카드 렌더링
 
 | 항목 | 내용 |
 |------|------|
 | 브랜치 | `main` |
-| 날짜 | 2025-02-20 (목) 10:15:22 |
-| 타입 | `viz:` |
+| 날짜 | 2025-02-21 (금) 13:44:01 |
+| 타입 | `node:` |
 
 ## 신규/수정 파일
 
-- `visualize.py` — 신규
-- `main.py` — 신규
+- `draw_entity.py` — 신규
+- `status.py` — 신규
 
 ## 배경
 
-한자의 자원 구조는 명확한 계층 방향성(자식 → 부모)을 가지므로, 상하 계층을 자동으로 배치해주는 레이아웃이 필요. `exp/nx-spring-layout`의 실험 결과 graphviz `dot`으로 방향 확정
+matplotlib 기본 텍스트 노드는 정보량이 부족. 한자·훈음을 시각적으로 명확히 표현하는 카드형 노드 이미지가 필요
 
 ## 변경 내용
 
-- `nx.DiGraph`에 `uC`로부터 `rootGroup`을 재귀 탐색하며 노드·엣지 등록 (`enroll_recursively`)
-- `nx.drawing.nx_agraph.graphviz_layout(G, prog="dot")`으로 상하 계층 배치
-- `nx.draw`로 plt에 invisible하게 등록하여 좌표만 확보
-- `plt.xlim`·`plt.ylim`으로 xpad·ytoppad·ybotpad를 반영한 초기 시야 자동 설정
-- `main.py`: `visualize()` → `connectEvents()` → `plt.show()` 진입점 작성
+- `PIL.Image.new("RGB", (nodeWidth, nodeHeight))` + `ImageDraw`로 220×100px 캔버스 생성
+- 외곽선·세로구분선·가로구분선을 `draw.line`으로 그려 좌(한자)·우상(훈음)·우하(이미지 영역) 3분할
+- HanBatang 64pt로 한자 대형 출력
+- `dictMP`의 첫 번째 음·훈을 18pt로 우상단에 출력
+- 완성된 PIL 이미지를 `OffsetImage + AnnotationBbox`로 matplotlib gca에 업로드
+- `status.py`: `childest`, `selected`, `children`, `prev_children`, `descriptionObjs` 전역 상태 정의
 
 ## 결과
 
-선택 한자(愛)의 조상 트리가 계층적으로 배치된 DAG가 matplotlib 캔버스에 표시됨
+노드가 카드 형태로 표시되며, 한자와 훈음이 명확히 구분됨
 
 ## 판단
 
-레이아웃 방향은 dot이 적합하다고 확정. 이후 노드 이미지 렌더링 단계로 진입
+시각적 완성도 기준을 충족. 이후 갑금소 이미지 통합으로 진입
 
 ---
 
@@ -43,3 +44,5 @@
 - `hanja(utf-8).csv`
 - `visualize.py`
 - `main.py`
+- `draw_entity.py`
+- `status.py`
