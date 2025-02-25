@@ -1,34 +1,34 @@
-# [node] 갑골문·금문·소전 이미지 노드 우하단 통합
+# [viz] 노드별 자원 설명 텍스트 오버레이 추가
 
 | 항목 | 내용 |
 |------|------|
 | 브랜치 | `main` |
-| 날짜 | 2025-02-24 (월) 09:31:55 |
-| 타입 | `node:` |
+| 날짜 | 2025-02-25 (화) 15:22:08 |
+| 타입 | `viz:` |
 
 ## 신규/수정 파일
 
-- `draw_entity.py` — 수정 (이미지 렌더링 로직 추가)
-- `charImages/` — 신규 (한자별 갑·금·소전 이미지 폴더)
+- `draw_entity.py` — 수정 (`drawDescription`, `repositionDescription` 추가)
+- `status.py` — 수정 (`descriptionObjs` dict 추가)
 
 ## 배경
 
-한자의 자원 설명에서 갑골문·금문·소전 이미지를 함께 보여주면 교육적 효과가 높아짐. `selectedImage` 컬럼에 `갑`·`금`·`소` 중 대표 이미지가 지정되어 있음
+각 한자의 자원 설명이 CSV에 있으나 노드 카드 안에 넣기엔 텍스트가 너무 길어, 노드 외부 오버레이 방식으로 표시 필요
 
 ## 변경 내용
 
-- `isna(selectedImage)` 체크 후 이미지가 있는 경우에만 처리
-- `charImages/{keyChar}/{sI}.png` 경로 존재 여부 확인
-- `PIL.ImageOps.invert`로 흑백 반전(글자를 밝게, 배경을 어둡게) 후 57×55px로 리사이즈하여 우하단 좌측(102, 42)에 paste
-- 이미지 종류(갑·금·소) 텍스트를 36pt로 우하단 우측(172, 42)에 표기
+- `gca.transData.transform`으로 노드 데이터 좌표를 픽셀 좌표로 변환 후 오프셋 `-72.715, +44` 적용하여 노드 좌상단에 배치
+- `textwrap.fill(width=25)`로 25자 단위 줄바꿈
+- `gca.text`에 `bbox={"boxstyle":"square", "ec":(1,1,1), "fc":(0,0,0), "linestyle":"--"}` 지정
+- `status.descriptionObjs` dict에 `unicodeChar → textObj` 등록하여 이후 리포지셔닝에 재사용
 
 ## 결과
 
-이미지 데이터가 있는 한자 노드에는 갑골문·금문·소전 중 하나가 카드 우하단에 표시됨
+모든 노드 좌상단에 흰 글씨·검은 점선 박스 설명이 표시됨
 
 ## 판단
 
-노드 카드 완성. 이후 설명 텍스트 오버레이로 진입
+텍스트 위치 기준점이 좌하단임을 확인. 오프셋 값은 경험적으로 조정함
 
 ---
 
@@ -44,4 +44,4 @@
 - `main.py`
 - `draw_entity.py`
 - `status.py`
-- `charImages/` (哥·可·嫁·嘉·加·價 각 소전 이미지 포함)
+- `charImages/`
