@@ -1,35 +1,36 @@
-# [event] 노드 좌클릭 선택 + 테두리 색 변경
+# [feat] children 패널 — 선택 노드의 파생 한자 나열
 
 | 항목 | 내용 |
 |------|------|
 | 브랜치 | `main` |
-| 날짜 | 2025-02-27 (목) 13:55:44 |
-| 타입 | `event:` |
+| 날짜 | 2025-02-28 (금) 11:17:28 |
+| 타입 | `feat:` |
 
 ## 신규/수정 파일
 
-- `draw_entity.py` — 수정 (`changeNodeSelection` 추가)
-- `plt_mouseEvents.py` — 수정 (`on_press` node 클릭 분기 추가)
-- `status.py` — 수정 (`selected` 갱신 로직 연동)
+- `draw_entity.py` — 수정 (`drawChildren`, `removeChildren`, `getChildrenPosition` 추가)
+- `constants.py` — 수정 (`getChildren` 함수 추가)
+- `status.py` — 수정 (`children` 리스트, `updateChildren` 함수 추가)
 
 ## 배경
 
-여러 노드 중 하나를 선택하여 그 한자에 대한 추가 정보(children 목록 등)를 보여주려면 선택 상태 추적이 필요
+현재 선택된 한자를 `rootGroup`에 포함하는 한자(파생 한자들)를 한눈에 볼 수 있어야 함. 조상 트리에는 표시되지 않으므로 별도 패널이 필요
 
 ## 변경 내용
 
-- `button_press_event(button==1)` → `gca.artists` 순회하여 `a.contains(event)[0]`으로 클릭 대상 판별
-- `a.type == "node"`이면 `changeNodeSelection(a)` 호출
-- `changeNodeSelection`: 기존 선택 노드를 `rgb_node_edge`(회색)로, 새 선택 노드를 `rgb_node_edge_selected`(주황)으로 PIL 이미지 재생성 후 `offsetbox.set_data`로 교체
-- `status.selected` 갱신, `status.updateChildren`, `status.setWindowName` 호출 후 `canvas.draw_idle()`
+- `constants.getChildren(uC)`: 전체 CSV를 순회하며 `uC`가 `rootGroup`에 포함된 한자 수집
+- `getChildrenPosition(n)`: 픽셀 단위 캔버스 크기를 얻어 좌하단부터 위로 `nodeHeight_px` 간격으로 나열, 열이 꽉 차면 우하단부터 2열로
+- `xycoords='figure fraction'`으로 절대 위치에 고정
+- `AnnotationBbox.type = "childnode"`로 타입 구분
+- 노드 선택 변경 시 `removeChildren()` → `drawChildren()` 갱신
 
 ## 결과
 
-클릭한 노드가 주황색 테두리로 하이라이트되고, 창 제목이 현재 `childest`·`selected` 정보로 갱신됨
+선택된 한자를 구성요소로 삼는 파생 한자들이 화면 좌우 가장자리에 연두색 테두리 카드로 나열됨
 
 ## 판단
 
-PIL 이미지 재생성 방식이 깔끔하게 동작함. 전체 재렌더링 없이 해당 노드 이미지만 교체하여 성능 문제 없음
+`getChildren`이 전체 CSV를 매번 순회하는 구조라 항목 수가 많으면 다소 느릴 수 있으나, 현재 데이터 규모(~514행)에서는 문제없음
 
 ---
 
