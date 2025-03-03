@@ -1,36 +1,34 @@
-# [feat] children 패널 — 선택 노드의 파생 한자 나열
+# [feat] childnode 클릭 → 루트 전환 + prev_children 이력 큐
 
 | 항목 | 내용 |
 |------|------|
 | 브랜치 | `main` |
-| 날짜 | 2025-02-28 (금) 11:17:28 |
+| 날짜 | 2025-03-03 (월) 14:33:09 |
 | 타입 | `feat:` |
 
 ## 신규/수정 파일
 
-- `draw_entity.py` — 수정 (`drawChildren`, `removeChildren`, `getChildrenPosition` 추가)
-- `constants.py` — 수정 (`getChildren` 함수 추가)
-- `status.py` — 수정 (`children` 리스트, `updateChildren` 함수 추가)
+- `plt_mouseEvents.py` — 수정 (`on_press` childnode 분기 추가)
+- `status.py` — 수정 (`prev_children` deque 추가)
 
 ## 배경
 
-현재 선택된 한자를 `rootGroup`에 포함하는 한자(파생 한자들)를 한눈에 볼 수 있어야 함. 조상 트리에는 표시되지 않으므로 별도 패널이 필요
+children 패널의 한자를 클릭하면 그 한자를 새 루트로 삼아 조상 트리를 재구성할 수 있어야 탐색이 자연스러움. 이전 경로도 기억해야 함
 
 ## 변경 내용
 
-- `constants.getChildren(uC)`: 전체 CSV를 순회하며 `uC`가 `rootGroup`에 포함된 한자 수집
-- `getChildrenPosition(n)`: 픽셀 단위 캔버스 크기를 얻어 좌하단부터 위로 `nodeHeight_px` 간격으로 나열, 열이 꽉 차면 우하단부터 2열로
-- `xycoords='figure fraction'`으로 절대 위치에 고정
-- `AnnotationBbox.type = "childnode"`로 타입 구분
-- 노드 선택 변경 시 `removeChildren()` → `drawChildren()` 갱신
+- `on_press`에서 `a.type == "childnode"`이면: `status.prev_children.append(uC2C(status.childest))`로 이전 루트 저장
+- `status.childest = a.unicodeChar`, `status.selected = status.childest`
+- `gcaClear()` → `visualize()` → `repositionAllDescriptions()` → `plt.draw()` 순으로 전체 재렌더링
+- `prev_children`은 `collections.deque(maxlen=num_prev_children)`으로 최대 10개 유지
 
 ## 결과
 
-선택된 한자를 구성요소로 삼는 파생 한자들이 화면 좌우 가장자리에 연두색 테두리 카드로 나열됨
+children 패널 카드를 클릭하면 해당 한자 중심의 트리로 전환되고, 이전 탐색 경로가 큐에 누적됨
 
 ## 판단
 
-`getChildren`이 전체 CSV를 매번 순회하는 구조라 항목 수가 많으면 다소 느릴 수 있으나, 현재 데이터 규모(~514행)에서는 문제없음
+`gcaClear()` 후 `status.descriptionObjs`도 함께 초기화하여 설명 텍스트 잔류 문제 방지. `plt.draw()` 타이밍이 중요해 `gcfUpdate()` 단독 호출로는 부족하고 `plt.draw()` 명시 필요함을 확인
 
 ---
 
